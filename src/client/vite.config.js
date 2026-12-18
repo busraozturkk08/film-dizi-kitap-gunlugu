@@ -6,6 +6,12 @@ const testsDir = fileURLToPath(new URL('../../tests/client', import.meta.url))
 
 export default defineConfig({
   plugins: [react()],
+  server: {
+    // Geliştirmede /api isteklerini Express sunucusuna yönlendirir
+    proxy: {
+      '/api': 'http://localhost:3000',
+    },
+  },
   test: {
     environment: 'jsdom',
     globals: true,
