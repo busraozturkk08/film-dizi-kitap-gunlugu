@@ -1,0 +1,10 @@
+{
+  "name": "film-dizi-kitap-gunlugu",
+  "private": true,
+  "workspaces": ["src/*"],
+  "scripts": {
+    "dev:client": "npm run dev -w src/client",
+    "test": "npm run test --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present"
+  }
+}
