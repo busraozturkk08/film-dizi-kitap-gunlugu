@@ -69,7 +69,6 @@ erDiagram
         DateTime createdAt
         DateTime updatedAt
     }
-
 ```
 
 ## API Özeti
