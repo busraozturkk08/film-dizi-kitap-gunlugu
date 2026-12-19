@@ -15,7 +15,7 @@ enum MediaType {
 
 enum WatchStatus {
   PLANNED
-  WATCHING
+  IN_PROGRESS
   COMPLETED
   DROPPED
 }
@@ -23,32 +23,30 @@ enum WatchStatus {
 model User {
   id           String       @id @default(cuid())
   email        String       @unique
-  username     String       @unique
+  name         String
   passwordHash String
-  entries      MediaEntry[]
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
+  entries      MediaEntry[]
 }
 
 model MediaEntry {
-  id          String      @id @default(cuid())
-  userId      String
-  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
-  mediaType   MediaType
-  externalId  String
-  title       String
-  subtitle    String?
-  posterUrl   String?
-  releaseYear Int?
-  status      WatchStatus @default(PLANNED)
-  rating      Int?
-  notes       String?
-  startedAt   DateTime?
-  completedAt DateTime?
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
+  id         String      @id @default(cuid())
+  userId     String
+  mediaType  MediaType
+  externalId String
+  title      String
+  posterUrl  String?
+  status     WatchStatus @default(PLANNED)
+  rating     Int?
+  entryDate  DateTime?   @db.Date
+  notes      String?
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, mediaType, externalId])
-  @@index([userId, mediaType])
   @@index([userId, status])
+  @@index([userId, mediaType])
 }
