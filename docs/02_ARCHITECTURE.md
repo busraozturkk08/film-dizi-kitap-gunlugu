@@ -72,8 +72,40 @@ erDiagram
 ```
 
 ## API Özeti
-- `GET /health` - Sistem durumu kontrolü
-- (Diğer temel uç noktalarınızı listeleyin)
+Tüm uç noktalar `/api` altındadır, yalnızca `GET /health` kökte durur. İstek ve cevaplar JSON'dur. Giriş yapmış kullanıcı `Authorization: Bearer <token>` başlığıyla istek atar. Hata cevabı `{ "error": { "message": "...", "fields": { "alan": "mesaj" } } }` biçimindedir; `fields` yalnızca alan hatalarında bulunur.
+
+| Yöntem | Adres | Giriş | Açıklama |
+|---|---|---|---|
+| GET | `/health` | Hayır | Servis durumu. Cevap: `{ "status": "ok" }` |
+| POST | `/api/auth/register` | Hayır | Kayıt. İstek: `{ name, email, password }`. Başarıda `201` ve `{ token, user }`. E-posta kayıtlıysa `409`, geçersiz alanda `422` |
+| POST | `/api/auth/login` | Hayır | Giriş. İstek: `{ email, password }`. Cevap: `{ token, user: { id, name } }`. Hatalı bilgide `401` |
+| POST | `/api/auth/logout` | Evet | Çıkış. `204` |
+| GET | `/api/auth/me` | Evet | Oturumdaki kullanıcı: `{ id, name, email }`. Geçersiz token'da `401` |
+| GET | `/api/search?type=movie\|tv\|book&q=...` | Evet | Arama (film ve dizi: TMDB, kitap: Open Library). `q` en az 2 karakter. Cevap: `[ { externalId, title, year, posterUrl, author? } ]` |
+| GET | `/api/entries` | Evet | Kullanıcının tüm günlük kayıtları (dizi). Filtreleme ve istatistik arayüzde yapılır |
+| POST | `/api/entries` | Evet | Kayıt ekler (alanlar aşağıda). Başarıda `201` ve kayıt. Aynı eser ikinci kez eklenirse `409`, geçersiz değerde `422` |
+| PUT | `/api/entries/:id` | Evet | Günceller: `{ status, date, rating, note }`. Başkasının kaydında `403`, kayıt yoksa `404`, geçersiz değerde `422` |
+| DELETE | `/api/entries/:id` | Evet | Siler, `204`. Başkasının kaydında `403`, kayıt yoksa `404` |
+
+### Günlük kaydı alanları
+
+| Alan | Tür | Açıklama |
+|---|---|---|
+| `id` | sayı | Sunucu verir |
+| `mediaType` | `movie`, `tv`, `book` | Eser türü |
+| `externalId` | metin | TMDB kimliği ya da Open Library çalışma kimliği (örnek: `603`, `OL1W`) |
+| `title` | metin | Eser adı |
+| `posterUrl` | metin ya da `null` | Kapak görseli |
+| `status` | `PLANNED`, `IN_PROGRESS`, `COMPLETED` | Durum |
+| `date` | `YYYY-AA-GG` | İzleme veya okuma tarihi |
+| `rating` | 1-5 tam sayı ya da `null` | Aralık dışı değer `422`, `fields.rating` |
+| `note` | metin (en fazla 1000 karakter) | Boş olabilir |
+
+### Kurallar
+
+- Aynı kullanıcı için `mediaType` ve `externalId` ikilisi tekildir, ikinci ekleme `409` döner.
+- Kullanıcı yalnızca kendi kayıtlarını görür ve değiştirir, başkasının kaydına erişim `403` döner.
+- Şifre en az 8 karakterdir ve veritabanında hash'lenerek saklanır.
 
 ## Mimari Kararlar (ADR)
 ### ADR-01: Prisma ORM ve İlişkisel Şema
