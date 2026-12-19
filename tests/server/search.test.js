@@ -4,6 +4,15 @@ import { createApp } from '../../src/server/src/app.js'
 import { UpstreamError } from '../../src/server/src/services/tmdb.js'
 
 const sample = [{ externalId: '603', title: 'Matrix', year: '1999', posterUrl: null }]
+const bookSample = [
+  {
+    externalId: 'OL4768878W',
+    title: 'Tutunamayanlar',
+    year: '1971',
+    posterUrl: null,
+    author: 'Oğuz Atay',
+  },
+]
 
 describe('GET /api/search', () => {
   it('film aramasında sonuçları döner ve servisi doğru çağırır', async () => {
@@ -27,6 +36,19 @@ describe('GET /api/search', () => {
     expect(searchTmdb).toHaveBeenCalledWith('tv', 'breaking')
   })
 
+    it('kitap aramasında Open Library servisini çağırır, TMDB servisine gitmez', async () => {
+    const searchTmdb = vi.fn()
+    const searchOpenLibrary = vi.fn().mockResolvedValue(bookSample)
+    const res = await request(createApp({ searchTmdb, searchOpenLibrary })).get(
+      '/api/search?type=book&q=tutunamayanlar',
+    )
+
+    expect(res.status).toBe(200)
+    expect(res.body).toEqual(bookSample)
+    expect(searchOpenLibrary).toHaveBeenCalledWith('tutunamayanlar')
+    expect(searchTmdb).not.toHaveBeenCalled()
+  })
+
   it('geçersiz tür ve kısa sorguda 422 ve alan hataları döner', async () => {
     const searchTmdb = vi.fn()
     const res = await request(createApp({ searchTmdb })).get('/api/search?type=oyun&q=a')
@@ -48,11 +70,15 @@ describe('GET /api/search', () => {
     expect(res.body.error.message).toBe('Arama servisine şu an ulaşılamıyor.')
   })
 
-  it('kitap araması henüz hazır değil, 501 döner', async () => {
-    const searchTmdb = vi.fn()
-    const res = await request(createApp({ searchTmdb })).get('/api/search?type=book&q=tutunamayanlar')
+  it('Open Library ulaşılamazsa 502 döner', async () => {
+    const searchOpenLibrary = vi
+      .fn()
+      .mockRejectedValue(new UpstreamError('Open Library 503 durum kodu döndü'))
+    const res = await request(createApp({ searchOpenLibrary })).get(
+      '/api/search?type=book&q=tutunamayanlar',
+    )
 
-    expect(res.status).toBe(501)
-    expect(searchTmdb).not.toHaveBeenCalled()
+    expect(res.status).toBe(502)
+    expect(res.body.error.message).toBe('Arama servisine şu an ulaşılamıyor.')
   })
 })

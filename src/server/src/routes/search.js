@@ -1,9 +1,13 @@
 import { Router } from 'express'
 import { searchTmdb as defaultSearchTmdb, UpstreamError } from '../services/tmdb.js'
+import { searchOpenLibrary as defaultSearchOpenLibrary } from '../services/openLibrary.js'
 
 const TYPES = ['movie', 'tv', 'book']
 
-export function createSearchRouter({ searchTmdb = defaultSearchTmdb } = {}) {
+export function createSearchRouter({
+  searchTmdb = defaultSearchTmdb,
+  searchOpenLibrary = defaultSearchOpenLibrary,
+} = {}) {
   const router = Router()
 
   router.get('/', async (req, res) => {
@@ -19,14 +23,10 @@ export function createSearchRouter({ searchTmdb = defaultSearchTmdb } = {}) {
         .json({ error: { message: 'Girilen değerler geçersiz.', fields } })
     }
 
-    if (type === 'book') {
-      return res
-        .status(501)
-        .json({ error: { message: 'Kitap araması henüz hazır değil.' } })
-    }
-
     try {
-      res.json(await searchTmdb(type, q))
+      const results =
+        type === 'book' ? await searchOpenLibrary(q) : await searchTmdb(type, q)
+      res.json(results)
     } catch (err) {
       if (err instanceof UpstreamError) {
         console.error(`Arama servisi hatası: ${err.message}`)
