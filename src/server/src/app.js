@@ -1,7 +1,7 @@
 import express from 'express'
 import { createSearchRouter } from './routes/search.js'
 
-export function createApp({ searchTmdb } = {}) {
+export function createApp({ searchTmdb, searchOpenLibrary } = {}) {
   const app = express()
 
   // Temel istek loglaması: yöntem, adres, durum kodu, süre
@@ -22,8 +22,8 @@ export function createApp({ searchTmdb } = {}) {
     res.json({ status: 'ok' })
   })
 
-  // Film ve dizi arama (TMDB). Giriş sistemi eklenince korumaya alınacak.
-  app.use('/api/search', createSearchRouter({ searchTmdb }))
+  // Film, dizi (TMDB) ve kitap (Open Library) arama. Giriş sistemi eklenince korumaya alınacak.
+  app.use('/api/search', createSearchRouter({ searchTmdb, searchOpenLibrary }))
 
   // Tanımsız adresler
   app.use((_req, res) => {
