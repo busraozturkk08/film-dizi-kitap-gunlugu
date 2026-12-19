@@ -14,7 +14,7 @@ describe('Sağlık ve hata yönetimi', () => {
   it('tanımsız adres 404 döner', async () => {
     const res = await request(app).get('/yok-boyle-bir-adres')
     expect(res.status).toBe(404)
-    expect(res.body).toEqual({ error: 'Bulunamadı' })
+        expect(res.body).toEqual({ error: { message: 'Bulunamadı' } })
   })
 
   it('bozuk JSON gövdesi 400 döner', async () => {
@@ -23,6 +23,6 @@ describe('Sağlık ve hata yönetimi', () => {
       .set('Content-Type', 'application/json')
       .send('{bozuk')
     expect(res.status).toBe(400)
-    expect(res.body).toEqual({ error: 'Geçersiz istek' })
+    expect(res.body).toEqual({ error: { message: 'Geçersiz istek' } })
   })
 })

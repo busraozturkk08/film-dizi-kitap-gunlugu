@@ -24,18 +24,18 @@ export function createApp() {
 
   // Tanımsız adresler
   app.use((_req, res) => {
-    res.status(404).json({ error: 'Bulunamadı' })
+     res.status(404).json({ error: { message: 'Bulunamadı' } })
   })
 
-  // Hata yönetimi: beklenmeyen hatalar loglanır, kullanıcıya ayrıntı verilmez
+    // Hata yönetimi: beklenmeyen hatalar loglanır, kullanıcıya ayrıntı verilmez
   app.use((err, req, res, _next) => {
     const status = err.status && err.status < 500 ? err.status : 500
     if (status === 500) {
       console.error(`HATA ${req.method} ${req.originalUrl}`, err)
     }
-    res
-      .status(status)
-      .json({ error: status === 500 ? 'Sunucu hatası' : 'Geçersiz istek' })
+    res.status(status).json({
+      error: { message: status === 500 ? 'Sunucu hatası' : 'Geçersiz istek' },
+    })
   })
 
   return app
