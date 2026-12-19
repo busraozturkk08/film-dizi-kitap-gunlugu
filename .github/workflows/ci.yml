@@ -1,18 +1,31 @@
-name: CI Pipeline
+name: CI
 
 on:
   push:
-    branches: [ main ]
   pull_request:
-    branches: [ main ]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   lint-and-test:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - name: Depoyu al
+        uses: actions/checkout@v7
 
-      - name: Run Linter & Tests
-        run: |
-          echo "Buraya kendi projenizin lint ve test komutlarını ekleyin (örn. pytest, npm test)"
+      - name: Node.js kur
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Bağımlılıkları kur
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
