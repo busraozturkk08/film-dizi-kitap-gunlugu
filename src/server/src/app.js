@@ -1,8 +1,8 @@
 import express from 'express'
+import { createSearchRouter } from './routes/search.js'
 
-export function createApp() {
+export function createApp({ searchTmdb } = {}) {
   const app = express()
-
 
   // Temel istek loglaması: yöntem, adres, durum kodu, süre
   app.use((req, res, next) => {
@@ -22,12 +22,15 @@ export function createApp() {
     res.json({ status: 'ok' })
   })
 
+  // Film ve dizi arama (TMDB). Giriş sistemi eklenince korumaya alınacak.
+  app.use('/api/search', createSearchRouter({ searchTmdb }))
+
   // Tanımsız adresler
   app.use((_req, res) => {
-     res.status(404).json({ error: { message: 'Bulunamadı' } })
+    res.status(404).json({ error: { message: 'Bulunamadı' } })
   })
 
-    // Hata yönetimi: beklenmeyen hatalar loglanır, kullanıcıya ayrıntı verilmez
+  // Hata yönetimi: beklenmeyen hatalar loglanır, kullanıcıya ayrıntı verilmez
   app.use((err, req, res, _next) => {
     const status = err.status && err.status < 500 ? err.status : 500
     if (status === 500) {
