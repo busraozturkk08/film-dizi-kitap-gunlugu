@@ -1,0 +1,42 @@
+import express from 'express'
+
+export function createApp() {
+  const app = express()
+
+
+  // Temel istek loglaması: yöntem, adres, durum kodu, süre
+  app.use((req, res, next) => {
+    const start = Date.now()
+    res.on('finish', () => {
+      console.log(
+        `${req.method} ${req.originalUrl} ${res.statusCode} ${Date.now() - start}ms`,
+      )
+    })
+    next()
+  })
+
+  app.use(express.json())
+
+  // Servisin ayakta olduğunu gösterir (Render ve CI için)
+  app.get('/health', (_req, res) => {
+    res.json({ status: 'ok' })
+  })
+
+  // Tanımsız adresler
+  app.use((_req, res) => {
+    res.status(404).json({ error: 'Bulunamadı' })
+  })
+
+  // Hata yönetimi: beklenmeyen hatalar loglanır, kullanıcıya ayrıntı verilmez
+  app.use((err, req, res, _next) => {
+    const status = err.status && err.status < 500 ? err.status : 500
+    if (status === 500) {
+      console.error(`HATA ${req.method} ${req.originalUrl}`, err)
+    }
+    res
+      .status(status)
+      .json({ error: status === 500 ? 'Sunucu hatası' : 'Geçersiz istek' })
+  })
+
+  return app
+}
