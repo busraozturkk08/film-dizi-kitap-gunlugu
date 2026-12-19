@@ -29,6 +29,7 @@ graph TD
     Pages --> ApiClient["api/client.js"]
     Auth --> ApiClient
     ApiClient -->|fetch| Server["/api/..."]
+
 ```
 
 - **Sayfalar (`src/client/src/pages`):** Giriş (`/giris`), Kayıt (`/kayit`), Günlüğüm (`/`), Ara (`/ara`), İstatistik (`/istatistik`). Giriş gerektiren sayfalar `ProtectedRoute` ile korunur. Giriş yapılmamışsa kullanıcı giriş ekranına yönlendirilir.
@@ -40,7 +41,35 @@ graph TD
 ## Veritabanı Şeması (ERD)
 ```mermaid
 erDiagram
-    USERS ||--o{ ITEMS : creates
+    User ||--o{ MediaEntry : owns
+
+    User {
+        String id PK
+        String email UK
+        String username UK
+        String passwordHash
+        DateTime createdAt
+        DateTime updatedAt
+    }
+
+    MediaEntry {
+        String id PK
+        String userId FK
+        MediaType mediaType
+        String externalId
+        String title
+        String subtitle
+        String posterUrl
+        Int releaseYear
+        WatchStatus status
+        Int rating
+        String notes
+        DateTime startedAt
+        DateTime completedAt
+        DateTime createdAt
+        DateTime updatedAt
+    }
+
 ```
 
 ## API Özeti
@@ -48,15 +77,15 @@ erDiagram
 - (Diğer temel uç noktalarınızı listeleyin)
 
 ## Mimari Kararlar (ADR)
-### ADR-01: Karar Başlığı
-- **Bağlam:** ...
-- **Karar:** ...
-- **Gerekçe:** ...
+### ADR-01: Prisma ORM ve İlişkisel Şema
+- **Bağlam:** PostgreSQL veritabanı üzerinde tip güvenli sorgular, tutarlı veri modeli ve izlenebilir şema değişiklikleri (migration) gerekiyor.
+- **Karar:** `User` ve `MediaEntry` modelleri ile `MediaType` ve `WatchStatus` enum'ları `src/server/prisma/schema.prisma` altında Prisma ORM ile tanımlanacak.
+- **Gerekçe:** Node.js/Express tarafında tip güvenliği ve hızlı geliştirme sağlar. İlişkisel kısıtlar ve kademeli silme (`onDelete: Cascade`) kuralları tek bir şema dosyasından yönetilir; ekip içi kod incelemesi kolaylaşır.
 
-### ADR-02: Karar Başlığı
-- **Bağlam:** ...
-- **Karar:** ...
-- **Gerekçe:** ...
+### ADR-02: Yerel PostgreSQL Portu ve Ortam Değişkenleri
+- **Bağlam:** Ekip üyelerinin bilgisayarlarında farklı PostgreSQL kurulumları olabileceğinden varsayılan `5432` portunda çakışma yaşanabilir ve gizli anahtarların repoya girmemesi gerekir.
+- **Karar:** `docker-compose.yml` içindeki yerel PostgreSQL servisi `5433` portundan yayın yapacak; kimlik bilgileri ve `JWT_SECRET` değeri `.env` dosyasında tutulacak (`.env.example` şablon olarak paylaşılacak).
+- **Gerekçe:** Yerel geliştirme ortamlarında port çakışmaları önlenir ve tüm ekip aynı ortam değişkeni adlarıyla (`JWT_SECRET` dahil) çalışarak entegrasyon hatalarını en aza indirir.
 
 ### ADR-03: Tek repoda npm workspaces
 - **Bağlam:** Arayüz (`src/client`) ve sunucu (`src/server`) aynı repoda duruyor. Ödev, testlerin kökteki `tests/` klasöründe olmasını istiyor. Ayrı kurulumlarda `tests/client` içindeki testler `src/client/node_modules` içindeki paketleri bulamıyordu.
