@@ -1,6 +1,7 @@
 import express from 'express'
 import { createSearchRouter } from './routes/search.js'
 import { createAuthRouter } from './routes/auth.js'
+import { createEntriesRouter } from './routes/entries.js'
 
 export function createApp({ searchTmdb, searchOpenLibrary, db, jwtSecret } = {}) {
   const app = express()
@@ -23,12 +24,13 @@ export function createApp({ searchTmdb, searchOpenLibrary, db, jwtSecret } = {})
     res.json({ status: 'ok' })
   })
 
-  // Kayıt, giriş, çıkış ve oturum bilgisi (veritabanı verilmişse)
+  // Giriş ve günlük uç noktaları (veritabanı verilmişse)
   if (db) {
     app.use('/api/auth', createAuthRouter({ db, secret: jwtSecret }))
+    app.use('/api/entries', createEntriesRouter({ db, secret: jwtSecret }))
   }
 
-  // Film, dizi (TMDB) ve kitap (Open Library) arama. Günlük uç noktaları gelince korumaya alınacak.
+  // Film, dizi (TMDB) ve kitap (Open Library) arama. Oturum denetimi sonraki adımda eklenecek.
   app.use('/api/search', createSearchRouter({ searchTmdb, searchOpenLibrary }))
 
   // Tanımsız adresler
