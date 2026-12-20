@@ -52,6 +52,7 @@ export function RegisterPage() {
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
+                    {fieldErrors.name && <span className="field-error">{fieldErrors.name}</span>}
         </label>
         <label>
           E-posta
