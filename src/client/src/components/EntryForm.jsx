@@ -2,10 +2,14 @@ import { useState } from 'react'
 import { STATUSES, mediaTypeLabel, statusLabel } from '../utils/constants.js'
 import { RatingInput } from './RatingInput.jsx'
 
+// Yerel saate göre bugünün tarihi (YYYY-AA-GG). toISOString UTC kullandığı için
+// Türkiye saatiyle 00:00–03:00 arasında bir önceki günü verirdi.
 function today() {
-  return new Date().toISOString().slice(0, 10)
+  const d = new Date()
+  const month = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${d.getFullYear()}-${month}-${day}`
 }
-
 // item: { mediaType, externalId, title, posterUrl, year } (yeni kayıt)
 // ya da var olan kayıt (düzenleme)
 export function EntryForm({ item, initial, onSubmit, onCancel }) {
