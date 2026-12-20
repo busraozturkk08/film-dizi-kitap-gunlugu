@@ -31,7 +31,7 @@ CI (GitHub Actions) her push ve Pull Request'te `npm ci`, `npm run lint` ve `npm
 ## Test Sonuçları
 
 ### Arayüz (React)
-Son çalıştırma: **4 test dosyası, 17 test, hepsi geçti.** Lint hatasız.
+Son çalıştırma: **5 test dosyası, 18 test, hepsi geçti.** Lint hatasız.
 
 | Dosya | Test | Sonuç |
 |---|---|---|
@@ -60,3 +60,4 @@ Son çalıştırma: **4 test dosyası, 17 test, hepsi geçti.** Lint hatasız.
 - Testler jsdom ortamında çalışır. Gerçek tarayıcıda görünüm, CSS ve mobil yerleşim otomatik test edilmez, elle kontrol edilir.
 - Uçtan uca (E2E) tarayıcı testi yoktur. Kapsam dışı bırakıldı.
 - Silme onayında tarayıcının `window.confirm` penceresi testte sahte olarak "evet" döner.
+| `layout.test.jsx` | TMDB logosu ve kullanım notu her sayfada görünür | ✅ |
