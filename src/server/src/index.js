@@ -1,7 +1,16 @@
+import { PrismaClient } from '@prisma/client'
 import { createApp } from './app.js'
 
 const port = Number(process.env.PORT) || 3000
+const jwtSecret = process.env.JWT_SECRET
 
-createApp().listen(port, () => {
+if (!jwtSecret) {
+  console.error('JWT_SECRET tanımlı değil, sunucu başlatılmadı.')
+  process.exit(1)
+}
+
+const db = new PrismaClient()
+
+createApp({ db, jwtSecret }).listen(port, () => {
   console.log(`Sunucu ${port} portunda çalışıyor`)
 })
