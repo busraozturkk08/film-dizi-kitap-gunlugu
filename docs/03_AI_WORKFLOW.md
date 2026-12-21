@@ -68,6 +68,23 @@
    - Tespit: Claude, bu kadar kısa sürenin `npm ci`, lint ve test adımlarının çalışmadığını gösterdiğini belirtti.
    - Müdahale: Durum ekiple paylaşıldı. CI sorumlusu `ci.yml` dosyasını gerçek adımlarla güncelledi, CI artık her push ve PR'da yaklaşık 20 saniyede lint ve testleri çalıştırıyor.
 
+
+6. **İstenmeden kodu kendisinin çalıştırması**
+   - Hata: Tema değişikliği sırasında Claude, kodu adım adım vermek yerine kendi ortamında dosyaları yazıp test etmeye başladı. Ekipte kararlaştırılan çalışma biçimi, kodu geliştiricinin kendisinin yazıp incelemesiydi.
+   - Tespit: Geliştirici işlemi yarıda durdurdu.
+   - Müdahale: Claude kendi çalıştırdığı işlemleri bıraktı ve kodu yeniden geliştiricinin kopyalayıp yapıştıracağı biçimde verdi. Her adımdan sonra testler ve lint geliştiricinin bilgisayarında çalıştırıldı.
+
+7. **"Bul ve değiştir" talimatlarının hataya açık olması**
+   - Hata: Claude değişiklikleri "şu satırı bul, şununla değiştir" biçiminde verdi. Birkaç dosyada birden fazla küçük değişiklik olunca takip zorlaştı ve hata riski arttı.
+   - Tespit: Geliştirici yöntemi değiştirmesini istedi.
+   - Müdahale: Bundan sonra kod dosyaları için dosyanın son hâli tam olarak verildi, geliştirici dosyanın tamamını değiştirdi. Başkalarının da yazdığı ortak belgelerde ise yalnızca ilgili bölüm değiştirildi, böylece diğer ekip üyelerinin yazdıkları silinmedi.
+
+8. **TMDB kullanım şartının gözden kaçması**
+   - Hata: Claude arayüzü tasarlarken TMDB'nin ücretsiz kullanım şartını (logo ve "This product uses the TMDB API but is not endorsed or certified by TMDB." notu) hesaba katmadı.
+   - Tespit: Sunucu sorumlusu ekip arkadaşı hatırlattı.
+   - Müdahale: TMDB'nin resmî logo sayfasından logo indirildi. Logo ve not her sayfanın alt bilgisine eklendi, görünür olduğu bir testle doğrulandı (`tests/client/layout.test.jsx`).
+
+
 ### Sunucu (Express API)
 
 1. **Doğrulanmadan "tamam" denmesi (Git).** Claude, sürüm çıktısını görmeden Git'in hazır olduğunu söyledi; terminal `git` komutunu tanımıyordu. Çıktı istenince hata görüldü, VS Code yeniden başlatılıp PATH yenilenince düzeldi. Ders: durum komut çıktısıyla doğrulanmalı.
