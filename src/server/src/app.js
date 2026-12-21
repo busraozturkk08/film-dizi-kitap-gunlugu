@@ -1,10 +1,12 @@
 import express from 'express'
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
 import { createSearchRouter } from './routes/search.js'
 import { createAuthRouter } from './routes/auth.js'
 import { createEntriesRouter } from './routes/entries.js'
 import { createRequireAuth } from './auth/requireAuth.js'
 
-export function createApp({ searchTmdb, searchOpenLibrary, db, jwtSecret } = {}) {
+export function createApp({ searchTmdb, searchOpenLibrary, db, jwtSecret, clientDist } = {}) {
   const app = express()
 
   // Temel istek loglaması: yöntem, adres, durum kodu, süre
@@ -37,6 +39,19 @@ export function createApp({ searchTmdb, searchOpenLibrary, db, jwtSecret } = {})
     createRequireAuth({ secret: jwtSecret }),
     createSearchRouter({ searchTmdb, searchOpenLibrary }),
   )
+
+  // Derlenmiş React arayüzü (canlıda arayüz ve API aynı adresten sunulur)
+  if (clientDist && existsSync(join(clientDist, 'index.html'))) {
+    app.use(express.static(clientDist))
+    // React Router sayfaları (/giris, /istatistik...) yenilendiğinde index.html döner.
+    // /api altındaki tanımsız adresler bu kurala girmez, aşağıda JSON 404 alır.
+    app.use((req, res, next) => {
+      if (req.method !== 'GET' || req.path.startsWith('/api') || !req.accepts('html')) {
+        return next()
+      }
+      res.sendFile(join(clientDist, 'index.html'))
+    })
+  }
 
   // Tanımsız adresler
   app.use((_req, res) => {
