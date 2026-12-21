@@ -10,6 +10,11 @@
   - Terminal ve editör ekran görüntülerinden hata ayıklama
 - Çalışma biçimi: Claude her seferinde küçük bir adım verdi (birkaç dosya ya da birkaç komut). Her adımdan sonra `npm test` ve `npm run lint` yerelde çalıştırıldı, sonuç ekran görüntüsüyle Claude'a geri bildirildi. Kod, testler ve lint geçmeden commit edilmedi.
 
+### Sunucu (Express API)
+- **Claude (claude.ai sohbet arayüzü, ücretsiz plan):** Sunucu tarafında planlama, kod üretimi, hata ayıklama ve belge taslakları için kullanıldı. Kodlar sohbetten elle VS Code'a kopyalandı. Her adımdan sonra `npm test` ve `npm run lint` çıktısı sohbete geri verilip doğrulandı.
+- **Claude Code ve GitHub Copilot:** Claude Code kuruldu ancak ücretsiz plan kullanıldığı için çalışma sohbet arayüzüyle yürütüldü. Copilot kullanılmadı.
+- **Çalışma düzeni:** Soru-cevap şeklinde ilerlendi, her adım onaylanmadan sonrakine geçilmedi. Bir şeyin çalıştığı söylenmeden önce terminal çıktısı ya da ekran görüntüsü istendi. Kurallar proje talimatı olarak sohbete yüklendi, ilerleme `ILERLEME.md` dosyasında tutuldu.
+
 ## Başarılı Prompt Örnekleri
 
 ### Arayüz (React)
@@ -24,6 +29,16 @@
 3. **Hata durumlarını test eden arayüz testleri**
    - Prompt: *"Ödevin istediği 409, 422 ve 403 durumlarını arayüzde göster ve test et."*
    - Sonuç: Sunucu henüz hazır değilken MSW ile sahte API kuruldu. 17 test yazıldı: giriş, kayıt, çıkış, arama, ekleme, aynı eser uyarısı (409), geçersiz puan alan hatası (422), başkasının kaydı (403), filtreleme ve istatistik hesabı. Tüm istekler `src/client/src/api/client.js` dosyasında toplandığı için gerçek API'ye geçişte yalnızca bu dosya değişecek.
+
+### Sunucu (Express API)
+
+1. **Çalışma kurallarını tek talimatta vermek.** Prompt (özet): Türkçe, sade ve kısa yaz; adım adım ve soru-cevap şeklinde ilerle; ben onaylamadan sonraki adıma geçme; her cevapta tek iş ver; kodları dosya yoluyla ver; çalıştığını söylemeden önce terminal çıktısı iste. Sonuç: Adımlar küçük kaldı, her kod testle doğrulandı ve hatalar erken fark edildi.
+
+2. **Belgeleri önce özetletmek.** Prompt (özet): Belgeleri incele, anladıklarını anlat, ben onaylayınca diğer adıma geçelim. Sonuç: Rol dağılımı ve teknoloji seçimi koda geçmeden netleşti, Copilot yerine Claude kullanımı gibi değişiklikler baştan belgelere işlendi.
+
+3. **Hazır arayüzden API sözleşmesi çıkarttırmak.** Arayüzün `client.js`, sahte sunucu ve test dosyalarının içeriği sohbete yapıştırıldı. Sonuç: Tahmin yerine arayüzün gerçekten beklediği uç noktalar, istek ve cevap biçimleri çıkarıldı, `02_ARCHITECTURE.md` içindeki API Özeti buna göre yazıldı.
+
+4. **Dış API'nin gerçek cevabını görüp sonra kod yazmak.** TMDB ve Open Library için önce gerçek cevap bir komutla alınıp sohbete yapıştırıldı. Sonuç: Alan adları (`key`, `cover_i`, `author_name`) ve eksik kapak durumu koda baştan yansıdı.
 
 ## YZ Hataları ve İnsan Müdahalesi
 
@@ -52,3 +67,25 @@
    - Durum: İlk PR'da CI kontrolü yeşil geçti ama 4 saniyede bitti.
    - Tespit: Claude, bu kadar kısa sürenin `npm ci`, lint ve test adımlarının çalışmadığını gösterdiğini belirtti.
    - Müdahale: Durum ekiple paylaşıldı. CI sorumlusu `ci.yml` dosyasını gerçek adımlarla güncelledi, CI artık her push ve PR'da yaklaşık 20 saniyede lint ve testleri çalıştırıyor.
+
+### Sunucu (Express API)
+
+1. **Doğrulanmadan "tamam" denmesi (Git).** Claude, sürüm çıktısını görmeden Git'in hazır olduğunu söyledi; terminal `git` komutunu tanımıyordu. Çıktı istenince hata görüldü, VS Code yeniden başlatılıp PATH yenilenince düzeldi. Ders: durum komut çıktısıyla doğrulanmalı.
+
+2. **Yanlış varsayımlar (repo ve roller).** Claude "kimse commit atmadı" bilgisini repoyu kontrol etmeden kullandı, repoyu açan hesabın kullanıcıya ait olduğunu varsaydı ve ilk görev dağılımına göre plan yaptı. Repo linki ve commit geçmişi incelenince 7 commit olduğu, repo sahibinin ekip arkadaşı olduğu ve rollerin değiştiği görüldü. Plan ve ilerleme dosyası güncellendi.
+
+3. **Ara katman sırası.** Claude `express.json()` satırını istek loglamasından önce yazdı, bozuk JSON isteği loglanmıyordu. Test çıktısında 400 logunun eksikliğinden fark edildi, sıra düzeltildi.
+
+4. **Kapanış parantezini silen düzenleme.** Claude bir bloğu "şu üç satırı değiştir" diyerek parça parça düzenletti, fonksiyonun kapanış parantezi silindi. Editördeki kırmızı dalga ve hata sayacı fark ettirdi, dosyanın sonu bütün olarak yeniden verildi. Ders: parça yerine bütün blok verilmeli, ardından lint ve test çalıştırılmalı.
+
+5. **Sözdizimi hatası.** Claude bir test başlığında tek tırnaklı metnin içine apostrof yazdı (`TMDB'ye`). Editördeki hata işareti fark ettirdi, apostrofsuz yazıldı.
+
+6. **Yanlış paket komutu.** `npm install express -w src/server` komutu, klasör henüz workspace olarak tanınmadan çalıştı ve express `package.json`'a yazılmadı. npm uyarısı fark edildi, komut tekrarlandı.
+
+7. **Yanlış sunucuya istek ve saklanan hata.** Claude canlı deneme betiğinde 3000 portunun boş olduğunu varsaydı. Port başka bir programdaydı, istekler yanlış sunucuya gitti. Cevaptaki "Cannot POST" (bizim 404 cevabımız değil) ve sürecin hemen kapanması fark ettirdi, komut satırı incelenince başka proje olduğu görüldü, deneme 3001 portunda tekrarlandı. Bu sırada sunucunun port doluyken bile "çalışıyor" yazıp kapandığı da ortaya çıktı (Express 5'te `listen` geri çağrısı hata ile çalışıyor), `index.js` düzeltildi.
+
+8. **Veri hatası sanılan terminal gösterimi.** Open Library yazar adlarındaki bozuk karakterler önce verinin hatası sanıldı. Sunucu çıktısı karşılaştırılınca PowerShell'in karakterleri yanlış gösterdiği anlaşıldı. Verinin kendi tutarsızlığı (aynı yazarın farklı yazımları) ise gerçek bir kısıt olarak `04_TEST_REPORT.md`'ye yazıldı.
+
+9. **Beklenenden uzun çıktı.** Claude'un verdiği PowerShell komutundaki `Select-Object -First 2` sonuçları sınırlamadı. Sunucu doğru çalışıyordu, komut düzeltildi. 
+
+   
