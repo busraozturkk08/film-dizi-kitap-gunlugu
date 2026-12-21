@@ -15,6 +15,9 @@
 - **Claude Code ve GitHub Copilot:** Claude Code kuruldu ancak ücretsiz plan kullanıldığı için çalışma sohbet arayüzüyle yürütüldü. Copilot kullanılmadı.
 - **Çalışma düzeni:** Soru-cevap şeklinde ilerlendi, her adım onaylanmadan sonrakine geçilmedi. Bir şeyin çalıştığı söylenmeden önce terminal çıktısı ya da ekran görüntüsü istendi. Kurallar proje talimatı olarak sohbete yüklendi, ilerleme `ILERLEME.md` dosyasında tutuldu.
 
+### Veritabanı / Yayın
+- **Araçlar ve iş akışı:** Çok adımlı Node.js 22/Prisma/React `Dockerfile` ve PostgreSQL 16 (`db`) + `app` servisli `docker-compose.yml` kurgusu (`PR #24`), Render üzerinde `medya-gunlugu-db` PostgreSQL ve `film-dizi-kitap-gunlugu` Web Service dağıtımı; migration ve Prisma Studio ile canlı kayıt kontrolü sırasında Gemini desteği alındı.
+
 ## Başarılı Prompt Örnekleri
 
 ### Arayüz (React)
@@ -39,6 +42,23 @@
 3. **Hazır arayüzden API sözleşmesi çıkarttırmak.** Arayüzün `client.js`, sahte sunucu ve test dosyalarının içeriği sohbete yapıştırıldı. Sonuç: Tahmin yerine arayüzün gerçekten beklediği uç noktalar, istek ve cevap biçimleri çıkarıldı, `02_ARCHITECTURE.md` içindeki API Özeti buna göre yazıldı.
 
 4. **Dış API'nin gerçek cevabını görüp sonra kod yazmak.** TMDB ve Open Library için önce gerçek cevap bir komutla alınıp sohbete yapıştırıldı. Sonuç: Alan adları (`key`, `cover_i`, `author_name`) ve eksik kapak durumu koda baştan yansıdı.
+
+### Veritabanı / Yayın
+1. **Docker ve Prisma kurgusunu mevcut şemaya uyarlama**
+   - Prompt: *"Elimdeki Node.js/Prisma/React projesi için çok adımlı Dockerfile ve PostgreSQL 16 (`db`) + `app` servisli `docker-compose.yml` hazırlayalım; ama `src/server/package.json` ve `src/server/prisma` dosyalarına hiç dokunmayalım."*
+   - Sonuç: Tek komutla ayağa kalkan yerel kapsayıcı düzeni kuruldu, `db` sağlık kontrolü eklendi ve değişiklik `PR #24` ile `main`'e alındı.
+
+2. **Render üzerinde canlı veritabanı ve servis ayağa kaldırma**
+   - Prompt: *"Render'da `medya-gunlugu-db` PostgreSQL ve `film-dizi-kitap-gunlugu` Web Service kurulumunda `DATABASE_URL`, `JWT_SECRET` ve geçici `TMDB_API_KEY` ayarlarını adım adım kontrol edelim; migration uygulandıktan sonra canlı akışı test edelim."*
+   - Sonuç: Canlı dağıtım tamamlandı; `/health`, JWT ile `GET /api/search?q=dune&type=book` ve `POST`/`GET /api/entries` uçları doğrulandı.
+
+3. **Canlı PostgreSQL içeriğini Prisma Studio ile inceleme ve test kaydı temizliği**
+   - Prompt: *"Render'daki veritabanında kaç tablo olduğunu ve deneme `Dune` kaydının silinip silinmediğini görmek istiyorum; Cmd ile bağlantıyı açıp ekran görüntüsüne göre yorumlayalım."*
+   - Sonuç: PowerShell yerine Cmd'de `set "DATABASE_URL=..."` sözdizimiyle canlı bağlantıya geçildi, `User` ve `MediaEntry` kayıtları kontrol edildi ve bağlantı dizesindeki şifre için rotasyon notu alındı.
+
+4. **Dokümanları çakışmasız güncelleme ve canlı URL'leri işleme**
+   - Prompt: *"Arkadaşlarımın `04_TEST_REPORT.md` ve `SUBMISSION.json` içindeki satırlarına dokunmadan yalnızca Render canlı URL'sini, sağlık uç noktasını ve Free plan bekleme süresi notunu ekleyelim."*
+   - Sonuç: `README.md`, `SUBMISSION.json` ve `docs/04_TEST_REPORT.md` kendi kapsamıma göre güncellendi, değişiklikler ayrı daldan `PR #27` ile `main`'e birleştirildi.
 
 ## YZ Hataları ve İnsan Müdahalesi
 
@@ -104,5 +124,27 @@
 8. **Veri hatası sanılan terminal gösterimi.** Open Library yazar adlarındaki bozuk karakterler önce verinin hatası sanıldı. Sunucu çıktısı karşılaştırılınca PowerShell'in karakterleri yanlış gösterdiği anlaşıldı. Verinin kendi tutarsızlığı (aynı yazarın farklı yazımları) ise gerçek bir kısıt olarak `04_TEST_REPORT.md`'ye yazıldı.
 
 9. **Beklenenden uzun çıktı.** Claude'un verdiği PowerShell komutundaki `Select-Object -First 2` sonuçları sınırlamadı. Sunucu doğru çalışıyordu, komut düzeltildi. 
+
+### Veritabanı / Yayın
+1. **PowerShell ve Cmd ortam değişkeni sözdizimi farkı**
+   - Hata: Render veritabanını Prisma Studio ile incelerken Gemini'nin verdiği `$env:DATABASE_URL=...` komutu Cmd'de sözdizimi hatası verdi ve yerel `.env` okundu.
+   - Tespit: Terminal çıktısı ve Prisma Studio'da beklenen kayıtların görünmemesi.
+   - Müdahale: Cmd için `set "DATABASE_URL=..."` kullanılarak canlı Render PostgreSQL bağlantısı doğrulandı; bağlantı dizesindeki şifre için rotasyon notu alındı.
+
+2. **Prisma migration ve `src/server/prisma` sınırının korunması**
+   - Hata: Canlı dağıtım öncesi şema ve migration kontrolünde Gemini'nin önerdiği adımlarda ekip arkadaşının sorumluluğundaki `src/server/prisma` veya `src/server/package.json` dosyalarını elle düzenleme riski doğdu.
+   - Tespit: Değişiklik kapsamı kontrol edilirken sorumluluk sınırının taşabileceği fark edildi.
+   - Müdahale: İlgili dosyalara dokunulmadı; dağıtım sürecinde mevcut `20261219223712_align_schema_with_api` migration'ı uygulandı ve uç noktalar doğrulandı.  
+
+3. **Eksik dış servis anahtarı (`TMDB_API_KEY`) ve canlı kapsam notu**
+   - Hata: Render Web Service ayağa kalksa da gerçek `TMDB_API_KEY` henüz tanımlanmadığı için film ve dizi araması tam aktif olmadı; Gemini tarafında da bu eksiklik canlı yayın öncesinde ayrıca işaretlendi.
+   - Tespit: Canlı sağlık kontrolü ve kitap araması çalışırken film/dizi aramasında anahtar eksikliği görüldü.
+   - Müdahale: Servis yayını bekletilmeden kapsam kısıtı olarak `docs/04_TEST_REPORT.md` ve ekip mesajında açıkça not edildi; gerçek anahtar eklenecek şekilde işaretlendi.
+
+4. **Yerel Docker Compose portu ve servis sağlığı uyumu**
+   - Hata: Çok adımlı `Dockerfile` ve `docker-compose.yml` içinde `db` ve `app` servisleri birlikte ayağa kaldırılırken Gemini ile kurgulanan ilk taslakta ortam değişkenleri/bağlantı sırası nedeniyle bağlantı hatası ihtimali oluştu.
+   - Tespit: Kapsayıcı logları ve sağlık kontrolü çıktısı.
+   - Müdahale: PostgreSQL 16 servisi hazırlandıktan sonra `app` bağlantısı doğrulandı ve değişiklik `PR #24` ile `main`'e alındı[cite: 1].
+
 
    
