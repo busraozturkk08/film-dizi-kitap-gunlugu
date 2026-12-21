@@ -2,6 +2,7 @@ import express from 'express'
 import { createSearchRouter } from './routes/search.js'
 import { createAuthRouter } from './routes/auth.js'
 import { createEntriesRouter } from './routes/entries.js'
+import { createRequireAuth } from './auth/requireAuth.js'
 
 export function createApp({ searchTmdb, searchOpenLibrary, db, jwtSecret } = {}) {
   const app = express()
@@ -30,8 +31,12 @@ export function createApp({ searchTmdb, searchOpenLibrary, db, jwtSecret } = {})
     app.use('/api/entries', createEntriesRouter({ db, secret: jwtSecret }))
   }
 
-  // Film, dizi (TMDB) ve kitap (Open Library) arama. Oturum denetimi sonraki adımda eklenecek.
-  app.use('/api/search', createSearchRouter({ searchTmdb, searchOpenLibrary }))
+  // Film, dizi (TMDB) ve kitap (Open Library) arama; oturum gerektirir
+  app.use(
+    '/api/search',
+    createRequireAuth({ secret: jwtSecret }),
+    createSearchRouter({ searchTmdb, searchOpenLibrary }),
+  )
 
   // Tanımsız adresler
   app.use((_req, res) => {
