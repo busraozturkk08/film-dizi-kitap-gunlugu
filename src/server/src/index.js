@@ -11,6 +11,11 @@ if (!jwtSecret) {
 
 const db = new PrismaClient()
 
-createApp({ db, jwtSecret }).listen(port, () => {
+createApp({ db, jwtSecret }).listen(port, (err) => {
+  // Express 5'te port doluysa geri çağrı hata ile çalışır
+  if (err) {
+    console.error(`Sunucu ${port} portunda başlatılamadı: ${err.message}`)
+    process.exit(1)
+  }
   console.log(`Sunucu ${port} portunda çalışıyor`)
 })
