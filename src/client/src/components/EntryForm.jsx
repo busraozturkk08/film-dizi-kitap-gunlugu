@@ -10,6 +10,7 @@ function today() {
   const day = String(d.getDate()).padStart(2, '0')
   return `${d.getFullYear()}-${month}-${day}`
 }
+
 // item: { mediaType, externalId, title, posterUrl, year } (yeni kayıt)
 // ya da var olan kayıt (düzenleme)
 export function EntryForm({ item, initial, onSubmit, onCancel }) {
@@ -39,7 +40,8 @@ export function EntryForm({ item, initial, onSubmit, onCancel }) {
   return (
     <form className="entry-form" onSubmit={handleSubmit} noValidate>
       <h2>
-        {item.title} <span className="badge">{mediaTypeLabel(item.mediaType)}</span>
+        {item.title}{' '}
+        <span className={`badge badge-${item.mediaType}`}>{mediaTypeLabel(item.mediaType)}</span>
       </h2>
 
       <label>

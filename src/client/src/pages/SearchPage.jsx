@@ -5,6 +5,7 @@ import { MEDIA_TYPES } from '../utils/constants.js'
 import { EntryForm } from '../components/EntryForm.jsx'
 import { Modal } from '../components/Modal.jsx'
 import { Poster } from '../components/Poster.jsx'
+import { BackButton } from '../components/BackButton.jsx'
 
 export function SearchPage() {
   const [type, setType] = useState('movie')
@@ -50,7 +51,10 @@ export function SearchPage() {
 
   return (
     <section>
-      <h1>Ara</h1>
+            <div className="page-head">
+        <h1>Ara</h1>
+        <BackButton />
+      </div>
       <form className="search-form" onSubmit={handleSearch}>
         <div className="tabs" role="tablist" aria-label="Tür">
           {MEDIA_TYPES.map((t) => (
@@ -59,7 +63,7 @@ export function SearchPage() {
               type="button"
               role="tab"
               aria-selected={type === t.value}
-              className={type === t.value ? 'tab active' : 'tab'}
+               className={`tab tab-${t.value}${type === t.value ? ' active' : ''}`}
               onClick={() => {
                 setType(t.value)
                 setResults(null)
@@ -98,7 +102,7 @@ export function SearchPage() {
       {results && results.length > 0 && (
         <ul className="card-grid">
           {results.map((r) => (
-            <li key={`${r.mediaType ?? type}-${r.externalId}`} className="card">
+                        <li key={`${r.mediaType ?? type}-${r.externalId}`} className={`card card-${type}`}>
               <Poster url={r.posterUrl} title={r.title} />
               <div className="card-body">
                 <h3>{r.title}</h3>

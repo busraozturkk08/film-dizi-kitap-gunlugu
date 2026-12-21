@@ -38,7 +38,7 @@ CI (GitHub Actions) her push ve Pull Request'te `npm ci`, `npm run lint` ve `npm
 ## Test Sonuçları
 
 ### Arayüz (React)
-Son çalıştırma: **4 test dosyası, 17 test, hepsi geçti.** Lint hatasız.
+Son çalıştırma: **6 test dosyası, 21 test, hepsi geçti.** Lint hatasız.
 
 | Dosya | Test | Sonuç |
 |---|---|---|
@@ -59,6 +59,12 @@ Son çalıştırma: **4 test dosyası, 17 test, hepsi geçti.** Lint hatasız.
 | `stats.test.js` | Toplamları ve ortalama puanı hesaplar | ✅ |
 | `stats.test.js` | Kayıt yoksa ortalama puan boş döner | ✅ |
 | `stats.test.js` | Ayı YYYY-AA biçiminde verir | ✅ |
+| `layout.test.jsx` | TMDB logosu ve kullanım notu her sayfada görünür | ✅ |
+| `navigation.test.jsx` | Geri düğmesi, önceki sayfa yoksa günlüğe döner | ✅ |
+| `navigation.test.jsx` | Günlüğüm sayfasının başında bir söz gösterir | ✅ |
+| `navigation.test.jsx` | Söz seçimi listedeki sözlerden birini döndürür | ✅ |
+
+**Elle yapılan entegrasyon testi (21.12.2026):** Arayüz, yerelde gerçek Express sunucusu ve PostgreSQL ile denendi. Kayıt, giriş, kitap araması (Open Library), günlüğe ekleme, aynı eseri ikinci kez eklemede 409 uyarısı, listeleme, düzenleme, silme, istatistik ve çıkış beklendiği gibi çalıştı. Film ve dizi araması TMDB anahtarı olmadığı için yerelde denenemedi; sunucu bu durumda anlaşılır bir hata mesajı döndürdü ve arayüz bu mesajı gösterdi.
 
 ### Sunucu (Express API)
 
