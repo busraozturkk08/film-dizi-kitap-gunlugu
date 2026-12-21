@@ -1,14 +1,13 @@
-# Proje Adı
+# Medya Günlüğü — Film, Dizi ve Kitap Takip Uygulaması
 
 ## Proje Özeti
-Projenizin ne işe yaradığını 2–3 cümleyle açıklayın.
+Kullanıcıların film, dizi ve kitapları arayabildiği, kişisel izleme/okuma günlüğüne ekleyip puanlayabildiği ve durumlarına göre takip edebildiği tam yığın web uygulamasıdır. Arka uç Node.js/Express + Prisma/PostgreSQL, ön yüz React + Vite ile geliştirilmiştir.
 
 ## Canlı Erişim
-- **Canlı Uygulama:** https://projeniz.onrender.com
-- **Health Check:** https://projeniz.onrender.com/health
+- **Canlı Uygulama:** https://film-dizi-kitap-gunlugu.onrender.com
+- **Health Check:** https://film-dizi-kitap-gunlugu.onrender.com/health
 
 ## Kurulum ve Çalıştırma
 ```bash
 cp .env.example .env
-docker compose up --build
-```
+docker compose up --build -d

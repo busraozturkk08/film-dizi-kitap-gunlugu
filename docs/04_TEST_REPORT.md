@@ -100,6 +100,15 @@ Son çalıştırma: **6 test dosyası, 21 test, hepsi geçti.** Lint hatasız.
 | Gerçek Open Library ile kitap araması | API biçiminde sonuç, kapak yoksa `null` | Geçti |
 | Port doluyken sunucu başlatma | Açık hata mesajı ve çıkış | Geçti |
 
+**Elle doğrulama (Render canlı ortam — PostgreSQL, Docker):**
+
+| Senaryo | Beklenen | Sonuç |
+|---|---|---|
+| `GET /health` | `{"status":"ok"}` | Geçti |
+| JWT ile `GET /api/search?q=dune&type=book` | Open Library sonuçları | Geçti |
+| JWT ile `POST /api/entries` ve `GET /api/entries` | Kayıt yazma ve okuma | Geçti |
+
+
 ## Bilinen Kısıtlar
 
 ### Arayüz (React)
@@ -116,3 +125,4 @@ Son çalıştırma: **6 test dosyası, 21 test, hepsi geçti.** Lint hatasız.
 - **Veritabanı testleri sahte tabloyla:** Otomatik testlerde gerçek PostgreSQL kullanılmaz, benzersiz kısıt gibi veritabanı davranışları yalnızca elle doğrulandı. CI'da PostgreSQL servisi tanımlı değil.
 - **Arama sınırları:** Sonuçlar en fazla 20 kayıtla sınırlıdır, sayfalama yoktur. Open Library isteği 8 saniyede zaman aşımına uğrar, TMDB isteği için ayrı bir zaman aşımı tanımlı değildir. Dış servis kesintisinde 502 döner.
 - **Filtreleme ve istatistik sunucuda yok:** Bu işlevler arayüzde hesaplanır, `GET /api/entries` tüm kayıtları döndürür. Kayıt sayısı çok büyürse yavaşlayabilir.
+- **Canlı ortam bekleme süresi:** Render Free planda boşta kalan servis ilk istekte uyanırken gecikebilir.
