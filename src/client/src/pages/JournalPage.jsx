@@ -6,6 +6,7 @@ import { filterEntries } from '../utils/filterEntries.js'
 import { EntryForm } from '../components/EntryForm.jsx'
 import { Modal } from '../components/Modal.jsx'
 import { Poster } from '../components/Poster.jsx'
+import { Quote } from '../components/Quote.jsx'
 
 export function JournalPage() {
   const [entries, setEntries] = useState([])
@@ -55,6 +56,8 @@ export function JournalPage() {
           + Eser ekle
         </Link>
       </div>
+
+      <Quote />
 
       <div className="filters">
         <label>
@@ -106,12 +109,14 @@ export function JournalPage() {
 
       <ul className="entry-list">
         {visible.map((entry) => (
-          <li key={entry.id} className="entry">
+          <li key={entry.id} className={`entry entry-${entry.mediaType}`}>
             <Poster url={entry.posterUrl} title={entry.title} />
             <div className="entry-body">
               <h3>{entry.title}</h3>
               <p className="meta">
-                <span className="badge">{mediaTypeLabel(entry.mediaType)}</span>
+                <span className={`badge badge-${entry.mediaType}`}>
+                  {mediaTypeLabel(entry.mediaType)}
+                </span>
                 <span className={`status status-${entry.status}`}>
                   {statusLabel(entry.status, entry.mediaType)}
                 </span>

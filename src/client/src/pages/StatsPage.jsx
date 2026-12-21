@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { api } from '../api/client.js'
 import { computeStats, currentMonth } from '../utils/stats.js'
 import { MEDIA_TYPES, STATUSES, statusLabel } from '../utils/constants.js'
+import { BackButton } from '../components/BackButton.jsx'
 
 export function StatsPage() {
   const [entries, setEntries] = useState([])
@@ -25,10 +26,13 @@ export function StatsPage() {
     <section>
       <div className="page-head">
         <h1>İstatistikler</h1>
-        <label className="inline">
-          Ay
-          <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} />
-        </label>
+        <div className="head-actions">
+          <label className="inline">
+            Ay
+            <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} />
+          </label>
+          <BackButton />
+        </div>
       </div>
 
       {error && (
@@ -40,7 +44,7 @@ export function StatsPage() {
       <h2>Bu ay bitirdiklerin</h2>
       <div className="stat-grid">
         {MEDIA_TYPES.map((t) => (
-          <div key={t.value} className="stat">
+          <div key={t.value} className={`stat stat-${t.value}`}>
             <span className="stat-value">{stats.completedThisMonthByType[t.value]}</span>
             <span className="stat-label">{t.label}</span>
           </div>

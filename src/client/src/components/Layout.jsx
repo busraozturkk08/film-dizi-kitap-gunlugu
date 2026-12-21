@@ -14,6 +14,7 @@ export function Layout() {
     <div className="app">
       <header className="topbar">
         <NavLink to="/" className="brand">
+          <span className="brand-icon" aria-hidden="true">📔</span>
           Medya Günlüğü
         </NavLink>
         {user && (
@@ -29,7 +30,7 @@ export function Layout() {
           </nav>
         )}
       </header>
-           <main className="content">
+      <main className="content">
         <Outlet />
       </main>
       <footer className="footer">
