@@ -33,3 +33,10 @@ npm test
 - [Mimari](docs/02_ARCHITECTURE.md)
 - [YZ kullanım günlüğü](docs/03_AI_WORKFLOW.md)
 - [Test raporu](docs/04_TEST_REPORT.md)
+
+## Demo Video
+
+Projenin canlı kullanımını, kimlik doğrulama, arama (TMDB / Open Library), günlük CRUD işlemleri ve yayın/CI akışını gösteren kısa demo videosu:
+
+- [Medya Günlüğü - Proje Demo](https://youtu.be/M5QdIh15zQk)
+
