@@ -11,3 +11,25 @@ Kullanıcıların film, dizi ve kitapları arayabildiği, kişisel izleme/okuma 
 ```bash
 cp .env.example .env
 docker compose up --build -d
+```
+
+`.env` dosyasında `JWT_SECRET`, veritabanı bilgileri ve film/dizi araması için `TMDB_API_KEY` doldurulmalıdır. Uygulama varsayılan olarak http://localhost:3000 adresinde açılır. Kapatmak için:
+
+```bash
+docker compose down
+```
+
+## Test ve Lint
+Node.js 22 ile, kök dizinden:
+
+```bash
+npm ci
+npm run lint
+npm test
+```
+
+## Dokümanlar
+- [Ürün gereksinimleri](docs/01_PRD.md)
+- [Mimari](docs/02_ARCHITECTURE.md)
+- [YZ kullanım günlüğü](docs/03_AI_WORKFLOW.md)
+- [Test raporu](docs/04_TEST_REPORT.md)

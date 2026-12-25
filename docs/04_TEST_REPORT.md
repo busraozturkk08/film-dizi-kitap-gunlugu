@@ -68,7 +68,7 @@ Son çalıştırma: **6 test dosyası, 21 test, hepsi geçti.** Lint hatasız.
 
 ### Sunucu (Express API)
 
-**Otomatik testler:** 8 test dosyasında toplam **61 test**, hepsi geçti. Lint hatasız. Sunucu PR'larının hepsinde CI yeşil geçti.
+**Otomatik testler:** 9 test dosyasında toplam **65 test**, hepsi geçti. Lint hatasız. Sunucu PR'larının hepsinde CI yeşil geçti.
 
 | Dosya | Test sayısı | Kapsam |
 |---|---|---|
@@ -80,6 +80,7 @@ Son çalıştırma: **6 test dosyası, 21 test, hepsi geçti.** Lint hatasız.
 | `search.test.js` | 8 | film, dizi, kitap araması; 422; 502; oturumsuz 401 |
 | `tmdb.test.js` | 5 | TMDB cevabını API biçimine çevirme, hata ve anahtar yönetimi |
 | `openLibrary.test.js` | 5 | Open Library cevabını çevirme, eksik alanlar, hata durumları |
+| `static.test.js` | 4 | derlenmiş arayüzün sunulması, sayfa yenileme, tanımsız API adresinde JSON 404 |
 
 **Elle doğrulama (gerçek PostgreSQL, yerel sunucu):**
 
