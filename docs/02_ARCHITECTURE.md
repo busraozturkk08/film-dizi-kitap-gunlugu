@@ -46,7 +46,7 @@ erDiagram
     User {
         String id PK
         String email UK
-        String username UK
+        String name
         String passwordHash
         DateTime createdAt
         DateTime updatedAt
@@ -58,18 +58,19 @@ erDiagram
         MediaType mediaType
         String externalId
         String title
-        String subtitle
         String posterUrl
-        Int releaseYear
         WatchStatus status
         Int rating
+        Date entryDate
         String notes
-        DateTime startedAt
-        DateTime completedAt
         DateTime createdAt
         DateTime updatedAt
     }
 ```
+
+- `MediaType`: `MOVIE`, `SERIES`, `BOOK` (API'de `movie`, `tv`, `book`).
+- `WatchStatus`: `PLANNED`, `IN_PROGRESS`, `COMPLETED`, `DROPPED`. API şu an `DROPPED` değerini kabul etmez.
+- `(userId, mediaType, externalId)` üçlüsü tekildir.
 
 ## API Özeti
 Tüm uç noktalar `/api` altındadır, yalnızca `GET /health` kökte durur. İstek ve cevaplar JSON'dur. Giriş yapmış kullanıcı `Authorization: Bearer <token>` başlığıyla istek atar. Hata cevabı `{ "error": { "message": "...", "fields": { "alan": "mesaj" } } }` biçimindedir; `fields` yalnızca alan hatalarında bulunur.
@@ -91,7 +92,7 @@ Tüm uç noktalar `/api` altındadır, yalnızca `GET /health` kökte durur. İs
 
 | Alan | Tür | Açıklama |
 |---|---|---|
-| `id` | sayı | Sunucu verir |
+| `id` | metin | Sunucu verir (cuid) |
 | `mediaType` | `movie`, `tv`, `book` | Eser türü |
 | `externalId` | metin | TMDB kimliği ya da Open Library çalışma kimliği (örnek: `603`, `OL1W`) |
 | `title` | metin | Eser adı |

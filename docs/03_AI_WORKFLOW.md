@@ -131,20 +131,7 @@
    - Tespit: Terminal çıktısı ve Prisma Studio'da beklenen kayıtların görünmemesi.
    - Müdahale: Cmd için `set "DATABASE_URL=..."` kullanılarak canlı Render PostgreSQL bağlantısı doğrulandı; bağlantı dizesindeki şifre için rotasyon notu alındı.
 
-2. **Prisma migration ve `src/server/prisma` sınırının korunması**
-   - Hata: Canlı dağıtım öncesi şema ve migration kontrolünde Gemini'nin önerdiği adımlarda ekip arkadaşının sorumluluğundaki `src/server/prisma` veya `src/server/package.json` dosyalarını elle düzenleme riski doğdu.
-   - Tespit: Değişiklik kapsamı kontrol edilirken sorumluluk sınırının taşabileceği fark edildi.
-   - Müdahale: İlgili dosyalara dokunulmadı; dağıtım sürecinde mevcut `20261219223712_align_schema_with_api` migration'ı uygulandı ve uç noktalar doğrulandı.  
-
-3. **Eksik dış servis anahtarı (`TMDB_API_KEY`) ve canlı kapsam notu**
+2. **Eksik dış servis anahtarı (`TMDB_API_KEY`) ve canlı kapsam notu**
    - Hata: Render Web Service ayağa kalksa da gerçek `TMDB_API_KEY` henüz tanımlanmadığı için film ve dizi araması tam aktif olmadı; Gemini tarafında da bu eksiklik canlı yayın öncesinde ayrıca işaretlendi.
    - Tespit: Canlı sağlık kontrolü ve kitap araması çalışırken film/dizi aramasında anahtar eksikliği görüldü.
    - Müdahale: Servis yayını bekletilmeden kapsam kısıtı olarak `docs/04_TEST_REPORT.md` ve ekip mesajında açıkça not edildi; gerçek anahtar eklenecek şekilde işaretlendi.
-
-4. **Yerel Docker Compose portu ve servis sağlığı uyumu**
-   - Hata: Çok adımlı `Dockerfile` ve `docker-compose.yml` içinde `db` ve `app` servisleri birlikte ayağa kaldırılırken Gemini ile kurgulanan ilk taslakta ortam değişkenleri/bağlantı sırası nedeniyle bağlantı hatası ihtimali oluştu.
-   - Tespit: Kapsayıcı logları ve sağlık kontrolü çıktısı.
-   - Müdahale: PostgreSQL 16 servisi hazırlandıktan sonra `app` bağlantısı doğrulandı ve değişiklik `PR #24` ile `main`'e alındı[cite: 1].
-
-
-   
