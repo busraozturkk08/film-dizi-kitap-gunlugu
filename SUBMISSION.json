@@ -6,9 +6,9 @@
   "ci_run_url": "https://github.com/busraozturkk08/film-dizi-kitap-gunlugu/actions/runs/51819220236",
   "demo_video_url": "https://youtu.be/M5QdIh15zQk",
   "demo_timestamps": {
-    "live_product_walkthrough": "00:15",
-    "core_logic_and_error_case": "01:40",
-    "ci_cd_and_ai_workflow": "03:10"
+    "live_product_walkthrough": "00:00",
+    "core_logic_and_error_case": "03:24",
+    "ci_cd_and_ai_workflow": "04:36"
   },
   "tech_stack": [
     "React",
@@ -29,7 +29,7 @@
       "name": "Büşra Öztürk",
       "student_id": "242802056",
       "github_username": "busraozturkk08",
-      "role": "Veritabanı, Prisma, Docker, CI & Render"
+      "role": "Veritabanı, Prisma, Render & Dokümantasyon"
     },
     {
       "name": "İdal Polat",
@@ -41,7 +41,7 @@
       "name": "Nurten Çelebi",
       "student_id": "242802024",
       "github_username": "nurtencelebi23",
-      "role": "Backend (Express)"
+      "role": "Backend (Express), Docker & CI"
     }
   ]
 }
